@@ -1,7 +1,7 @@
 const createEntity = function (screen, entity) {
   const { type, texture } = entity;
   const { WIN_WIDTH: width, WIN_HEIGHT: height } = screen;
-  const radius = 20;
+  const radius = 10;
 
   const x = randomBetween(radius, width - radius);
   const y = randomBetween(radius, height - radius);
