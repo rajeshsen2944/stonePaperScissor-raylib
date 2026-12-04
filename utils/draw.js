@@ -1,15 +1,32 @@
 const r = require("raylib");
 
-const drawEntities = function (entities) {
-  for (const entity of entities) {
-    const { position, radius, texture } = entity;
+const drawEntities = (entities) => {
+  entities.forEach((entity) => {
+    const { position, texture, dim } = entity;
     const { x, y } = position;
-    // r.DrawCircleV(position, radius, color);
-    r.DrawTexture(texture, x, y, r.WHITE);
-  }
+
+    r.DrawTexturePro(
+      texture,
+      {
+        x: 0,
+        y: 0,
+        width: texture.width,
+        height: texture.height,
+      },
+      {
+        x,
+        y,
+        width: dim,
+        height: dim,
+      },
+      { x: 0, y: 0 },
+      0,
+      r.WHITE
+    );
+  });
 };
 
-const drawScoreBoard = function (score) {
+const drawScoreBoard = (score) => {
   r.DrawText(`Stone: ${score.stone}`, 20, 20, 25, r.BLACK);
   r.DrawText(`Paper: ${score.paper}`, 20, 50, 25, r.BLACK);
   r.DrawText(`Scissors: ${score.scissors}`, 20, 80, 25, r.BLACK);

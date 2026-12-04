@@ -1,21 +1,13 @@
 const r = require("raylib");
 
 const initWindow = function (screen) {
-  const {
-    LOG,
-    WIN_FPS,
-    WIN_HEIGHT,
-    WIN_WIDTH,
-    WIN_POSITION_X,
-    WIN_POSITION_Y,
-    TITLE
-  } = screen;
+  const s = screen();
 
-  r.SetTraceLogLevel(LOG);
-  r.InitWindow(WIN_WIDTH, WIN_HEIGHT, TITLE);
-  r.SetTargetFPS(WIN_FPS);
-  r.SetWindowPosition(WIN_POSITION_X, WIN_POSITION_Y);
-  return screen;
+  r.SetTraceLogLevel(s.LOG);
+  r.InitWindow(s.WIN_WIDTH, s.WIN_HEIGHT, s.TITLE);
+  r.SetTargetFPS(s.WIN_FPS);
+  r.SetWindowPosition(s.WIN_POSITION_X, s.WIN_POSITION_Y);
+  return s;
 };
 
 module.exports = {

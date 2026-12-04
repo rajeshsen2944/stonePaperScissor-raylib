@@ -1,10 +1,11 @@
-const createEntity = function (screen, entity) {
+const createEntity = (screen, entity) => {
   const { type, texture } = entity;
   const { WIN_WIDTH: width, WIN_HEIGHT: height } = screen;
-  const radius = 10;
+  const dim = 60;
 
-  const x = randomBetween(radius, width - radius);
-  const y = randomBetween(radius, height - radius);
+  const x = randomBetween(0, width-dim);
+  const y = randomBetween(0, height-dim);
+
   const velocityX =
     Math.random() < 0.5 ? randomBetween(-400, -200) : randomBetween(200, 400);
   const velocityY =
@@ -21,25 +22,25 @@ const createEntity = function (screen, entity) {
       y: velocityY,
     },
     texture,
-    radius,
-    // color,
+    dim,
   };
 };
 
-const randomBetween = function (min, max) {
+const randomBetween = (min, max) => {
   return Math.floor(Math.random() * (max - min + 1) + min);
 };
 
-const createEntities = function (noOfEntities, types, screen) {
-  const entities = [];
+const createEntities = (config, screen) => {
+  const { ENTITY_COUNTS: noOfEntities, ENTITY_TYPE: types } = config;
+  let entities = [];
 
-  for (const entity of types) {
+  types.forEach((entity) => {
     const count = noOfEntities[entity.type] ?? 0;
-    
+
     for (let i = 0; i < count; i++) {
       entities.push(createEntity(screen, entity));
     }
-  }
+  });
 
   return entities;
 };

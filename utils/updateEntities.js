@@ -1,86 +1,101 @@
-const { GetFrameTime } = require("raylib");
+const { GetFrameTime, CheckCollisionRecs } = require("raylib");
 
-const updateEntities = function (
-  entities,
-  screenWidth,
-  screenHeight,
-  rules,
-  score,
-) {
+const updateObject = (updatePos, bounceOffWalls, entity, screen, dt) => {
+  const { velocity, position } = entity;
+
+  updatePos(position, velocity, dt);
+  bounceOffWalls(entity, screen);
+};
+
+const updateEntities = (entities, screen, rules, score) => {
   const dt = GetFrameTime();
 
-  for (const entity of entities) {
-    const { velocity, position } = entity;
-    updatePosition(position, velocity, dt);
-    bounceOffWalls(entity, screenWidth, screenHeight);
-  }
+  entities.forEach((entity) => {
+    updateObject(updatePosition, bounceOffWalls, entity, screen, dt);
+  });
+
   checkEntityCollisions(entities, rules, score);
 };
 
-const bounceOffWalls = function (entity, screenWidth, screenHeight) {
-  const { position, velocity, radius } = entity;
+const bounceOffWalls = (entity, screen) => {
+  const { position, velocity, dim } = entity;
+  const { WIN_WIDTH: width, WIN_HEIGHT: height } = screen;
 
-  if (position.x - radius < 0) {
-    position.x = radius;
+  if (position.x < 0) {
+    position.x = 0;
     velocity.x = Math.abs(velocity.x);
   }
 
-  if (position.x + radius > screenWidth) {
-    position.x = screenWidth - radius;
+  if (position.x+dim > width) {
+    position.x = width - dim;
     velocity.x = -Math.abs(velocity.x);
   }
 
-  if (position.y - radius < 0) {
-    position.y = radius;
+  if (position.y < 0) {
+    position.y = 0;
     velocity.y = Math.abs(velocity.y);
   }
 
-  if (position.y + radius > screenHeight) {
-    position.y = screenHeight - radius;
+  if (position.y+dim > height) {
+    position.y = height - dim;
     velocity.y = -Math.abs(velocity.y);
   }
 };
 
-const updatePosition = function (position, velocity, dt) {
+const updatePosition = (position, velocity, dt) => {
   position.x += velocity.x * dt;
   position.y += velocity.y * dt;
 };
-const convertEntity = function (winner, loser, score) {
+
+const convertEntity = (winner, loser, score) => {
   score[loser.type]--;
   score[winner.type]++;
 
   loser.type = winner.type;
   loser.texture = winner.texture;
 };
-const convertEntityTypes = function (entitiesA, entitiesB, rules, score) {
-  if (rules[entitiesA.type] === entitiesB.type) {
-    convertEntity(entitiesA, entitiesB, score);
+
+const convertEntityTypes = (entityA, entityB, rules, score) => {
+  if (rules[entityA.type] === entityB.type) {
+    convertEntity(entityB, entityA, score);
     return;
   }
-
-  if (rules[entitiesB.type] === entitiesA.type) {
-    convertEntity(entitiesB, entitiesA, score);
+  
+  if (rules[entityB.type] === entityA.type) {
+    convertEntity(entityA, entityB, score);
+    return;
   }
 };
-const checkEntityCollisions = function (entities, rules, score) {
+
+const checkEntityCollisions = (entities, rules, score) => {
   for (let i = 0; i < entities.length; i++) {
     for (let j = i + 1; j < entities.length; j++) {
       const entityA = entities[i];
       const entityB = entities[j];
 
-      if (checkCollision(entityA, entityB)) {
+      if (entityA.type !== entityB.type && checkCollision(entityA, entityB)) {
         convertEntityTypes(entityA, entityB, rules, score);
       }
     }
   }
 };
-const checkCollision = function (a, b) {
-  const dx = b.position.x - a.position.x;
-  const dy = b.position.y - a.position.y;
-  const distance = dx * dx + dy * dy;
 
-  return distance < (a.radius + b.radius) ** 2;
+const checkCollision = (a, b) => {
+  const enA = {
+    x: a.position.x,
+    y: a.position.y,
+    height: a.dim,
+    width:  a.dim,
+  };
+  const enB = {
+    x: b.position.x,
+    y: b.position.y,
+    height: b.dim,
+    width:  b.dim,
+  };
+  return CheckCollisionRecs(enA, enB);
 };
+
 module.exports = {
   updateEntities,
 };
